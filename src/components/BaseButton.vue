@@ -1,6 +1,7 @@
 <script setup>
+import { RouterLink } from "vue-router";
 defineProps({
-  href: { type: String, default: "" },
+  to: { type: [String, Object], default: "" },
   variant: {
     type: String,
     default: "primary",
@@ -13,10 +14,10 @@ defineProps({
 
 <template>
   <component
-    :is="href && !disabled ? 'a' : 'button'"
-    :href="href && !disabled ? href : undefined"
-    :type="href && !disabled ? undefined : type"
-    :disabled="href && !disabled ? undefined : disabled"
+    :is="to && !disabled ? RouterLink : 'button'"
+    :to="to && !disabled ? to : undefined"
+    :type="to && !disabled ? undefined : type"
+    :disabled="to && !disabled ? undefined : disabled"
     class="button"
     :class="`button_${variant}`"
   >

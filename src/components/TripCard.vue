@@ -1,8 +1,9 @@
 <script setup>
+import { ref, watch } from "vue";
 import BaseButton from "./BaseButton.vue";
 import { formatDate, formatPrice } from "../data/format.js";
 
-defineProps({
+const props = defineProps({
   id: { type: String, required: true },
   fromCity: { type: String, required: true },
   toCity: { type: String, required: true },
@@ -13,12 +14,14 @@ defineProps({
   car: { type: String, default: "" },
   acceptsLuggage: { type: Boolean, default: false },
   imageUrl: { type: String, default: "" },
-  detailsUrl: { type: String, default: "" },
+  waypoints: { type: Array, default: () => [] },
   bookedSeats: { type: Number, default: 0 },
   busy: { type: Boolean, default: false }
 });
 
-const emit = defineEmits(["book-seat", "cancel-booking"]);
+const emit = defineEmits(["book-seat", "cancel-booking", "change-seats"]);
+const desiredSeats = ref(props.bookedSeats);
+watch(() => props.bookedSeats, (seats) => { desiredSeats.value = seats; });
 </script>
 
 <template>
@@ -53,6 +56,13 @@ const emit = defineEmits(["book-seat", "cancel-booking"]);
     <template v-if="bookedSeats">
       <p class="content__text">Забронировано мест: {{ bookedSeats }}.</p>
       <p class="content__text">Итого: {{ formatPrice(pricePerSeat * bookedSeats) }}.</p>
+      <form class="trip-card__actions" @submit.prevent="emit('change-seats', id, desiredSeats)">
+        <label class="seat-field">
+          Количество мест
+          <input v-model.number="desiredSeats" class="booking-form__control" type="number" min="1" :max="seatsAvailable + bookedSeats" required>
+        </label>
+        <BaseButton type="submit" variant="secondary" :disabled="busy || desiredSeats === bookedSeats">Изменить</BaseButton>
+      </form>
       <div class="trip-card__actions">
         <BaseButton variant="secondary" :disabled="busy" @click="emit('cancel-booking', id)">
           Отменить бронирование
@@ -67,7 +77,7 @@ const emit = defineEmits(["book-seat", "cancel-booking"]);
         <BaseButton :disabled="busy || seatsAvailable === 0" @click="emit('book-seat', id)">
           {{ seatsAvailable === 0 ? 'Нет свободных мест' : 'Забронировать место' }}
         </BaseButton>
-        <BaseButton v-if="detailsUrl" :href="detailsUrl" variant="secondary">
+        <BaseButton :to="{ name: 'detail', params: { id } }" variant="secondary">
           Подробнее о поездке
         </BaseButton>
       </div>
@@ -162,5 +172,10 @@ const emit = defineEmits(["book-seat", "cancel-booking"]);
 
 @media (max-width: 640px) {
   .trip-card { padding: 22px 18px; }
+}
+.seat-field {
+  display: grid;
+  gap: .25rem;
+  max-width: 10rem;
 }
 </style>

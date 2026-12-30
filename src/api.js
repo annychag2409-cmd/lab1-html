@@ -24,3 +24,15 @@ export const cancelBooking = (tripId, passengerId) =>
     method: "DELETE",
     headers: { "X-Passenger-Id": passengerId }
   });
+export const replaceBooking = (tripId, passengerId, data) =>
+  request(`/trips/${encodeURIComponent(tripId)}/bookings`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "X-Passenger-Id": passengerId },
+    body: JSON.stringify(data)
+  });
+
+export const clearBookings = (passengerId) =>
+  request("/bookings", {
+    method: "DELETE",
+    headers: { "X-Passenger-Id": passengerId }
+  });

@@ -11,7 +11,11 @@
     "price": 1500,
     "car": "Lada Vesta",
     "acceptsLuggage": true,
-    "detailsUrl": "detail.html"
+    "waypoints": [
+      "Южный автовокзал Уфы",
+      "Остановка для отдыха (место согласуется с водителем)",
+      "Автовокзал «Центральный», Казань"
+    ]
   },
   {
     "id": "2",
@@ -24,7 +28,11 @@
     "seats": 2,
     "price": 1800,
     "car": "Kia Rio",
-    "acceptsLuggage": false
+    "acceptsLuggage": false,
+    "waypoints": [
+      "Уфа",
+      "Самара"
+    ]
   },
   {
     "id": "3",
@@ -37,7 +45,11 @@
     "seats": 3,
     "price": 1300,
     "car": "Skoda Octavia",
-    "acceptsLuggage": true
+    "acceptsLuggage": true,
+    "waypoints": [
+      "Уфа",
+      "Челябинск"
+    ]
   },
   {
     "id": "4",
@@ -50,7 +62,11 @@
     "seats": 2,
     "price": 1600,
     "car": "Hyundai Solaris",
-    "acceptsLuggage": false
+    "acceptsLuggage": false,
+    "waypoints": [
+      "Уфа",
+      "Казань"
+    ]
   },
   {
     "id": "5",
@@ -63,7 +79,11 @@
     "seats": 1,
     "price": 1200,
     "car": "Renault Logan",
-    "acceptsLuggage": false
+    "acceptsLuggage": false,
+    "waypoints": [
+      "Уфа",
+      "Оренбург"
+    ]
   },
   {
     "id": "6",
@@ -76,7 +96,11 @@
     "seats": 4,
     "price": 1900,
     "car": "Lada Largus",
-    "acceptsLuggage": true
+    "acceptsLuggage": true,
+    "waypoints": [
+      "Уфа",
+      "Пермь"
+    ]
   },
   {
     "id": "7",
@@ -89,7 +113,11 @@
     "seats": 1,
     "price": 1700,
     "car": "Toyota Corolla",
-    "acceptsLuggage": true
+    "acceptsLuggage": true,
+    "waypoints": [
+      "Уфа",
+      "Казань"
+    ]
   },
   {
     "id": "8",
@@ -102,7 +130,11 @@
     "seats": 2,
     "price": 450,
     "car": "Lada Granta",
-    "acceptsLuggage": false
+    "acceptsLuggage": false,
+    "waypoints": [
+      "Уфа",
+      "Стерлитамак"
+    ]
   },
   {
     "id": "9",
@@ -115,7 +147,11 @@
     "seats": 3,
     "price": 1550,
     "car": "Volkswagen Polo",
-    "acceptsLuggage": true
+    "acceptsLuggage": true,
+    "waypoints": [
+      "Уфа",
+      "Ижевск"
+    ]
   },
   {
     "id": "10",
@@ -128,7 +164,11 @@
     "seats": 1,
     "price": 1100,
     "car": "Nissan Almera",
-    "acceptsLuggage": false
+    "acceptsLuggage": false,
+    "waypoints": [
+      "Уфа",
+      "Магнитогорск"
+    ]
   },
   {
     "id": "11",
@@ -141,7 +181,11 @@
     "seats": 2,
     "price": 1250,
     "car": "Ford Focus",
-    "acceptsLuggage": true
+    "acceptsLuggage": true,
+    "waypoints": [
+      "Уфа",
+      "Набережные Челны"
+    ]
   },
   {
     "id": "12",
@@ -154,7 +198,11 @@
     "seats": 3,
     "price": 1750,
     "car": "Toyota Camry",
-    "acceptsLuggage": true
+    "acceptsLuggage": true,
+    "waypoints": [
+      "Уфа",
+      "Екатеринбург"
+    ]
   },
   {
     "id": "13",
@@ -167,7 +215,11 @@
     "seats": 0,
     "price": 550,
     "car": "Kia Ceed",
-    "acceptsLuggage": false
+    "acceptsLuggage": false,
+    "waypoints": [
+      "Уфа",
+      "Салават"
+    ]
   },
   {
     "id": "14",
@@ -180,7 +232,11 @@
     "seats": 2,
     "price": 1450,
     "car": "Renault Duster",
-    "acceptsLuggage": true
+    "acceptsLuggage": true,
+    "waypoints": [
+      "Уфа",
+      "Сибай"
+    ]
   },
   {
     "id": "15",
@@ -193,6 +249,10 @@
     "seats": 1,
     "price": 1800,
     "car": "Skoda Rapid",
-    "acceptsLuggage": false
+    "acceptsLuggage": false,
+    "waypoints": [
+      "Уфа",
+      "Ульяновск"
+    ]
   }
 ]

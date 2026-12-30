@@ -50,7 +50,42 @@ server.delete("/trips/:id/bookings", (req, res) => {
   return res.json({ removed: removed.map((booking) => booking.id) });
 });
 
+server.put("/trips/:id/bookings", (req, res) => {
+  const passengerId = req.get("X-Passenger-Id");
+  const { id, seats } = req.body ?? {};
+  const tripId = req.params.id;
+  if (!passengerId || typeof id !== "string" || !id || !Number.isInteger(seats) || seats < 1) {
+    return res.status(400).json({ message: "Проверьте количество мест." });
+  }
+  db.read();
+  const trip = db.get("trips").find({ id: tripId }).value();
+  if (!trip) return res.status(404).json({ message: "Поездка не найдена." });
+
+  const otherBookings = db.get("bookings").filter({ tripId })
+    .reject({ passengerId }).sumBy("seats").value();
+  if (seats > trip.seats - otherBookings) {
+    return res.status(409).json({ message: "Свободных мест меньше, чем запрошено." });
+  }
+  if (db.get("bookings").some((booking) => booking.id === id &&
+    (booking.tripId !== tripId || booking.passengerId !== passengerId)).value()) {
+    return res.status(409).json({ message: "Такое бронирование уже существует." });
+  }
+
+  const booking = { id, tripId, passengerId, seats };
+  const remaining = db.get("bookings").reject({ tripId, passengerId }).value();
+  db.set("bookings", [...remaining, booking]).write();
+  return res.json(booking);
+});
+
+server.delete("/bookings", (req, res) => {
+  const passengerId = req.get("X-Passenger-Id");
+  if (!passengerId) return res.status(400).json({ message: "Укажите пассажира." });
+  db.read();
+  const removed = db.get("bookings").remove({ passengerId }).write();
+  return res.json({ removed: removed.map((booking) => booking.id) });
+});
+
 server.use(router);
-server.listen(3008, "127.0.0.1", () => {
-  console.log("API: http://127.0.0.1:3008");
+server.listen(3009, "127.0.0.1", () => {
+  console.log("API: http://127.0.0.1:3009");
 });

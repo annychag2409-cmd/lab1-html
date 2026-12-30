@@ -2,27 +2,30 @@
 import BaseButton from "../components/BaseButton.vue";
 import { computed, reactive, ref } from "vue";
 import CheckoutForm from "../components/CheckoutForm.vue";
-import { createTrip } from "../api.js";
+import { storeToRefs } from "pinia";
+import { useRoute, useRouter } from "vue-router";
+import { useCatalogStore } from "../stores/catalog.js";
+import { useTripsStore } from "../stores/collection.js";
 
-const props = defineProps({
-  tripId: { type: String, default: "" },
-  trip: { type: Object, default: undefined },
-  loading: { type: Boolean, default: false },
-  error: { type: String, default: "" },
-  busy: { type: Boolean, default: false },
-  booked: { type: Boolean, default: false }
-});
-
+const route = useRoute();
+const router = useRouter();
+const catalog = useCatalogStore();
+const collection = useTripsStore();
+const { isLoading } = storeToRefs(catalog);
+const { busy } = storeToRefs(collection);
+const tripId = computed(() => typeof route.query.trip === "string" ? route.query.trip : "");
+const trip = computed(() => catalog.getById(tripId.value));
 const saving = ref(false);
-const emit = defineEmits(["submit-booking"]);
+const submitBooking = async (id, seats) => {
+  if (await collection.bookSeats(id, seats)) await router.push({ name: "collection" });
+};
 const defaults = () => ({ from: "", to: "", driver: "", car: "", date: "", seats: 1, price: "", luggage: false });
 const draft = reactive(defaults());
 const message = ref("");
 const problem = computed(() => {
-  if (props.error) return props.error;
-  if (!props.tripId || props.loading || props.booked) return "";
-  if (!props.trip) return "Поездка не найдена. Выберите поездку в каталоге.";
-  if (!props.trip.seatsAvailable) return "В этой поездке нет свободных мест.";
+  if (!tripId.value || isLoading.value) return "";
+  if (!trip.value) return "Поездка не найдена. Выберите поездку в каталоге.";
+  if (!trip.value.seatsAvailable) return "В этой поездке нет свободных мест.";
   return "";
 });
 
@@ -47,7 +50,7 @@ const publish = () => {
   }
 
   return save(async () => {
-    await createTrip({
+    await catalog.publish({
       id: crypto.randomUUID(),
       route: { from, to },
       driver,
@@ -55,10 +58,12 @@ const publish = () => {
       date,
       seats,
       price,
-      acceptsLuggage: luggage
+      acceptsLuggage: luggage,
+      waypoints: [from, to]
     });
     Object.assign(draft, defaults());
-    message.value = "Поездка добавлена и доступна в каталоге.";
+    collection.message = "Поездка добавлена и доступна в каталоге.";
+    await router.push({ name: "home" });
   });
 };
 </script>
@@ -67,10 +72,10 @@ const publish = () => {
   <p class="content__eyebrow">ПОЕЗДКИ С ХОРОШЕЙ КОМПАНИЕЙ</p>
   <h1 class="content__title">{{ tripId ? "Бронирование поездки" : "Добавить поездку" }}</h1>
   <CheckoutForm
-    v-if="tripId && trip?.seatsAvailable > 0 && !booked"
+    v-if="tripId && trip?.seatsAvailable > 0"
     :trip="trip"
-    :busy="busy || loading"
-    @submit-booking="(id, seats) => emit('submit-booking', id, seats)"
+    :busy="busy || isLoading"
+    @submit-booking="submitBooking"
   />
   <form class="content__section booking-form" id="trip-form" v-if="!tripId" @submit.prevent="publish">
     <fieldset class="booking-form__fieldset">
@@ -110,8 +115,7 @@ const publish = () => {
     </fieldset>
     <BaseButton type="submit" :disabled="saving">Добавить поездку</BaseButton>
   </form>
-  <p v-if="loading || saving" class="request-loader" role="status">Загрузка…</p>
+  <p v-if="saving" class="request-loader" role="status">Загрузка…</p>
   <p class="content__text" id="form-status" role="status">{{ message || problem }}</p>
-  <BaseButton v-if="booked" href="collection.html">Мои поездки</BaseButton>
-  <BaseButton variant="secondary" href="catalog.html">Перейти в каталог</BaseButton>
+  <BaseButton variant="secondary" to="/catalog">Перейти в каталог</BaseButton>
 </template>

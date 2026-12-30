@@ -1,6 +1,14 @@
 <script setup>
+import { computed } from "vue";
+import { storeToRefs } from "pinia";
+import { useCatalogStore } from "../stores/catalog.js";
+import ItemList from "../components/ItemList.vue";
+import { useRouter } from "vue-router";
 import BaseButton from "../components/BaseButton.vue";
 import PageSection from "../components/PageSection.vue";
+const router = useRouter();
+const { items, isLoading } = storeToRefs(useCatalogStore());
+const popular = computed(() => items.value.filter((trip) => trip.seatsAvailable > 0).slice(0, 3));
 </script>
 
 <template>
@@ -16,7 +24,7 @@ import PageSection from "../components/PageSection.vue";
     </p>
     <p class="content__text">Планируйте поездки из Уфы в Казань, Самару и Челябинск.</p>
     <template #footer>
-      <BaseButton href="catalog.html">Посмотреть доступные поездки</BaseButton>
+      <BaseButton to="/catalog">Посмотреть доступные поездки</BaseButton>
     </template>
   </PageSection>
   <section class="content__section panel">
@@ -27,6 +35,12 @@ import PageSection from "../components/PageSection.vue";
       <li class="content__list-item">Выбор количества мест и условий поездки.</li>
     </ul>
   </section>
+  <PageSection aria-labelledby="popular-title">
+    <template #header>
+      <h2 class="content__heading" id="popular-title">Популярные поездки</h2>
+    </template>
+    <ItemList :items="popular" :busy="isLoading" @book-seat="id => router.push({ name: 'checkout', query: { trip: id } })" />
+  </PageSection>
   <aside aria-labelledby="advice-title" class="content__section advice">
     <h2 class="content__heading" id="advice-title">Перед поездкой</h2>
     <p class="content__text">

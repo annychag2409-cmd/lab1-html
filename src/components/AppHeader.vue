@@ -1,32 +1,30 @@
 <script setup>
-defineProps({
-  current: { type: String, required: true },
-  plannedTrips: { type: Number, default: 0 }
-});
+import { storeToRefs } from "pinia";
+import { useCollectionStore } from "../stores/collection.js";
 
+const { plannedTrips } = storeToRefs(useCollectionStore());
 const links = [
-  { page: "index", label: "Главная" },
-  { page: "catalog", label: "Поездки" },
-  { page: "detail", label: "Детали поездки" },
-  { page: "collection", label: "Мои поездки" },
-  { page: "checkout", label: "Добавить поездку" }
+  { name: "home", to: "/", label: "Главная" },
+  { name: "catalog", to: "/catalog", label: "Поездки" },
+  { name: "detail", to: "/trip/1", label: "Детали поездки" },
+  { name: "collection", to: "/collection", label: "Мои поездки" },
+  { name: "checkout", to: "/checkout", label: "Добавить поездку" }
 ];
 </script>
 
 <template>
   <header class="page__header header">
     <p class="header__brand">
-      <a class="header__logo" href="index.html">По пути <span aria-hidden="true">↗</span></a>
+      <RouterLink class="header__logo" to="/">По пути <span aria-hidden="true">↗</span></RouterLink>
     </p>
     <nav aria-label="Основная навигация" class="header__nav nav">
       <ul class="nav__list">
-        <li v-for="link in links" :key="link.page" class="nav__item">
-          <a
-            :href="`${link.page}.html`"
-            :aria-current="current === link.page ? 'page' : undefined"
-            :class="{ nav__link_active: current === link.page }"
+        <li v-for="link in links" :key="link.name" class="nav__item">
+          <RouterLink
+            :to="link.to"
+            :class="{ nav__link_active: $route.name === link.name }"
             class="nav__link"
-          >{{ link.label }}<template v-if="link.page === 'collection'"> ({{ plannedTrips }})</template></a>
+          >{{ link.label }}<template v-if="link.name === 'collection'"> ({{ plannedTrips }})</template></RouterLink>
         </li>
       </ul>
     </nav>

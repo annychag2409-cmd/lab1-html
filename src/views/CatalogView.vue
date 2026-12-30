@@ -1,17 +1,29 @@
 <script setup>
-import { computed, reactive } from "vue";
+import { computed, reactive, ref } from "vue";
+import { storeToRefs } from "pinia";
+import { useCatalogStore } from "../stores/catalog.js";
+import { useTripsStore } from "../stores/collection.js";
+import { formatPrice } from "../data/format.js";
 import BaseButton from "../components/BaseButton.vue";
 import CheckoutForm from "../components/CheckoutForm.vue";
 import FilterBar from "../components/FilterBar.vue";
 import ItemList from "../components/ItemList.vue";
 import PageSection from "../components/PageSection.vue";
 
-const props = defineProps({
-  items: { type: Array, required: true },
-  selectedTrip: { type: Object, default: undefined },
-  busy: { type: Boolean, default: false }
-});
-const emit = defineEmits(["book-seat", "submit-booking", "close-booking"]);
+const catalog = useCatalogStore();
+const collection = useTripsStore();
+const { items, isLoading } = storeToRefs(catalog);
+const { items: ownItems, totalSeats, totalPrice, busy } = storeToRefs(collection);
+const bookingTripId = ref("");
+const collectionOpen = ref(false);
+const selectedTrip = computed(() => catalog.getById(bookingTripId.value));
+const openBooking = (id) => {
+  bookingTripId.value = id;
+  collection.message = "";
+};
+const submitBooking = async (id, seats) => {
+  if (await collection.bookSeats(id, seats)) bookingTripId.value = "";
+};
 
 const defaultFilters = () => ({
   query: "", minSeats: 0, availability: "all", sort: "original", luggage: false
@@ -23,7 +35,7 @@ const normalize = (value) => value.toLocaleLowerCase("ru-RU");
 const filteredAndSortedItems = computed(() => {
   const words = normalize(filters.query).split(/[\s—–]+/).filter(Boolean);
   const minSeats = Math.max(0, Number(filters.minSeats) || 0);
-  const matching = props.items.filter((trip) => {
+  const matching = items.value.filter((trip) => {
     const route = normalize(`${trip.fromCity} ${trip.toCity}`);
     const matchesAvailability =
       filters.availability === "all" || (filters.availability === "available"
@@ -40,14 +52,27 @@ const filteredAndSortedItems = computed(() => {
 </script>
 
 <template>
+  <p class="content__eyebrow">ПОЕЗДКИ С ХОРОШЕЙ КОМПАНИЕЙ</p>
+  <h1 class="content__title">Каталог поездок</h1>
+  <BaseButton variant="secondary" class="filter-reset" :aria-expanded="collectionOpen"
+    aria-controls="quick-collection" @click="collectionOpen = !collectionOpen">
+    {{ collectionOpen ? "Скрыть мои поездки" : "Показать мои поездки" }}
+  </BaseButton>
+  <PageSection v-show="collectionOpen" id="quick-collection" aria-label="Мои поездки">
+    <template #header>
+      <h2 class="content__heading">Мои поездки</h2>
+    </template>
+    <p class="content__text">Поездок: {{ ownItems.length }}. Мест: {{ totalSeats }}. Итого: {{ formatPrice(totalPrice) }}.</p>
+    <ItemList :items="ownItems" :busy="busy || isLoading" @cancel-booking="collection.cancelTrip" @change-seats="collection.changeSeats" />
+  </PageSection>
   <PageSection v-if="selectedTrip" aria-label="Бронирование поездки">
     <CheckoutForm
       :key="selectedTrip.id"
       :trip="selectedTrip"
-      :busy="busy"
+      :busy="busy || isLoading"
       closable
-      @submit-booking="(id, seats) => emit('submit-booking', id, seats)"
-      @close="emit('close-booking')"
+      @submit-booking="submitBooking"
+      @close="bookingTripId = ''"
     />
   </PageSection>
   <PageSection aria-labelledby="routes-title">
@@ -64,9 +89,9 @@ const filteredAndSortedItems = computed(() => {
     <BaseButton v-if="filteredAndSortedItems.length" variant="secondary" class="filter-reset" @click="resetFilters">Сбросить фильтры</BaseButton>
     <ItemList
       :items="filteredAndSortedItems"
-      :busy="busy"
+      :busy="busy || isLoading"
       filtered
-      @book-seat="emit('book-seat', $event)"
+      @book-seat="openBooking"
       @reset="resetFilters"
     />
   </PageSection>

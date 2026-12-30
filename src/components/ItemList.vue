@@ -8,7 +8,7 @@ defineProps({
   filtered: { type: Boolean, default: false }
 });
 
-const emit = defineEmits(["book-seat", "cancel-booking", "reset"]);
+const emit = defineEmits(["book-seat", "cancel-booking", "change-seats", "reset"]);
 </script>
 
 <template>
@@ -20,6 +20,7 @@ const emit = defineEmits(["book-seat", "cancel-booking", "reset"]);
       :busy="busy"
       @book-seat="emit('book-seat', $event)"
       @cancel-booking="emit('cancel-booking', $event)"
+      @change-seats="(id, seats) => emit('change-seats', id, seats)"
     />
   </div>
   <div v-else-if="filtered">
