@@ -42,6 +42,6 @@ server.post("/bookings", (req, res) => {
 });
 
 server.use(router);
-server.listen(3000, "127.0.0.1", () => {
-  console.log("API: http://127.0.0.1:3000");
+server.listen(3007, "127.0.0.1", () => {
+  console.log("API: http://127.0.0.1:3007");
 });
