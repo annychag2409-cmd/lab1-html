@@ -19,3 +19,8 @@ export const getTrips = () => request("/trips");
 export const getBookings = () => request("/bookings");
 export const createTrip = (trip) => post("/trips", trip);
 export const createBooking = (booking) => post("/bookings", booking);
+export const cancelBooking = (tripId, passengerId) =>
+  request(`/trips/${encodeURIComponent(tripId)}/bookings`, {
+    method: "DELETE",
+    headers: { "X-Passenger-Id": passengerId }
+  });

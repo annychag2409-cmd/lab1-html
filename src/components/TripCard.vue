@@ -14,13 +14,16 @@ defineProps({
   acceptsLuggage: { type: Boolean, default: false },
   imageUrl: { type: String, default: "" },
   detailsUrl: { type: String, default: "" },
-  bookedSeats: { type: Number, default: 0 }
+  bookedSeats: { type: Number, default: 0 },
+  busy: { type: Boolean, default: false }
 });
+
+const emit = defineEmits(["book-seat", "cancel-booking"]);
 </script>
 
 <template>
   <article
-    :id="`trip-${id}`"
+    :id="`${bookedSeats ? 'booked-trip' : 'trip'}-${id}`"
     :data-id="id"
     class="trip-card"
     :class="{ 'trip-card_last-seat': seatsAvailable === 1 }"
@@ -50,13 +53,18 @@ defineProps({
     <template v-if="bookedSeats">
       <p class="content__text">Забронировано мест: {{ bookedSeats }}.</p>
       <p class="content__text">Итого: {{ formatPrice(pricePerSeat * bookedSeats) }}.</p>
+      <div class="trip-card__actions">
+        <BaseButton variant="secondary" :disabled="busy" @click="emit('cancel-booking', id)">
+          Отменить бронирование
+        </BaseButton>
+      </div>
     </template>
     <template v-else>
       <p class="content__text" :class="{ 'trip-card__seats_last': seatsAvailable === 1 }">
         {{ seatsAvailable === 1 ? 'Осталось одно место' : `Свободных мест: ${seatsAvailable}` }}
       </p>
       <div class="trip-card__actions">
-        <BaseButton :href="`checkout.html?trip=${encodeURIComponent(id)}`" :disabled="seatsAvailable === 0">
+        <BaseButton :disabled="busy || seatsAvailable === 0" @click="emit('book-seat', id)">
           {{ seatsAvailable === 0 ? 'Нет свободных мест' : 'Забронировать место' }}
         </BaseButton>
         <BaseButton v-if="detailsUrl" :href="detailsUrl" variant="secondary">

@@ -1,6 +1,7 @@
 <script setup>
 defineProps({
-  current: { type: String, required: true }
+  current: { type: String, required: true },
+  plannedTrips: { type: Number, default: 0 }
 });
 
 const links = [
@@ -25,7 +26,7 @@ const links = [
             :aria-current="current === link.page ? 'page' : undefined"
             :class="{ nav__link_active: current === link.page }"
             class="nav__link"
-          >{{ link.label }}</a>
+          >{{ link.label }}<template v-if="link.page === 'collection'"> ({{ plannedTrips }})</template></a>
         </li>
       </ul>
     </nav>

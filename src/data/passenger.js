@@ -1,4 +1,4 @@
-const key = "po-puti.lab7.passenger";
+const key = "po-puti.lab8.passenger";
 
 export const readPassengerId = () => localStorage.getItem(key);
 

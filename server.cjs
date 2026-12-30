@@ -41,7 +41,16 @@ server.post("/bookings", (req, res) => {
   return res.status(201).json(booking);
 });
 
+server.delete("/trips/:id/bookings", (req, res) => {
+  const passengerId = req.get("X-Passenger-Id");
+  if (!passengerId) return res.status(400).json({ message: "Укажите пассажира." });
+
+  db.read();
+  const removed = db.get("bookings").remove({ tripId: req.params.id, passengerId }).write();
+  return res.json({ removed: removed.map((booking) => booking.id) });
+});
+
 server.use(router);
-server.listen(3007, "127.0.0.1", () => {
-  console.log("API: http://127.0.0.1:3007");
+server.listen(3008, "127.0.0.1", () => {
+  console.log("API: http://127.0.0.1:3008");
 });
