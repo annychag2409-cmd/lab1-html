@@ -1,4 +1,4 @@
- <!doctype html>
+<!doctype html>
 
 <html lang="ru">
   <head>
@@ -22,7 +22,7 @@
           </li>
           <li class="nav__item"><a class="nav__link" href="detail.html">Детали поездки</a></li>
           <li class="nav__item"><a class="nav__link" href="collection.html">Мои поездки</a></li>
-          <li class="nav__item"><a class="nav__link" href="checkout.html">Бронирование</a></li>
+          <li class="nav__item"><a class="nav__link" href="checkout.html">Добавить поездку</a></li>
         </ul>
       </nav>
     </header>
@@ -31,8 +31,13 @@
       <h1 class="content__title">Каталог поездок</h1>
       <section aria-labelledby="routes-title" class="content__section panel">
         <h2 class="content__heading" id="routes-title">Доступные маршруты</h2>
+        <p class="booking-form__field">
+          <label class="booking-form__label" for="route-search">Поиск по маршруту</label>
+          <input class="booking-form__control" type="search" id="route-search" maxlength="160">
+        </p>
+        <p class="content__text" id="catalog-status" role="status"></p>
         <div class="route-list" id="catalog-container"></div>
-        <noscript><p>Включите JavaScript, чтобы увидеть список поездок.</p></noscript>
+        <noscript><p>Включите JavaScript, чтобы увидеть каталог.</p></noscript>
       </section>
     </main>
     <footer class="page__footer footer">

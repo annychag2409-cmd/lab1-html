@@ -196,6 +196,7 @@ body {
 }
 
 .trip-card {
+  scroll-margin-top: 1rem;
   display: flex;
   flex-direction: column;
   gap: .625rem;
@@ -203,6 +204,11 @@ body {
   background-color: v.$color-background;
   > .content__text {
     margin: 0;
+  }
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
   }
   &__route {
     display: flex;
@@ -560,4 +566,24 @@ body {
   *::after {
     transition: none !important;
   }
+}
+
+.button:disabled {
+  opacity: .7;
+  cursor: default;
+  transform: none;
+}
+
+.booking-form__field_inline {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+}
+
+.booking-form__field_inline .booking-form__checkbox {
+  flex: none;
+}
+
+.collection-link {
+  margin-top: 1rem;
 }

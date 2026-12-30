@@ -1,11 +1,14 @@
 {
-  "name": "po-puti-lab4",
+  "name": "po-puti-lab5",
   "version": "1.0.0",
   "private": true,
-  "description": "Лабораторная работа 4. JavaScript, ООП и DOM. Вариант 23.",
+  "description": "Лабораторная работа 5. События, делегирование и Web Storage. Вариант 23.",
   "scripts": {
     "build:css": "sass src/scss/style.scss src/css/style.css --no-source-map",
-    "watch:css": "sass --watch src/scss/style.scss:src/css/style.css --no-source-map"
+    "watch:css": "sass --watch src/scss/style.scss:src/css/style.css --no-source-map",
+    "start": "python3 -m http.server 8055 --bind 127.0.0.1"
   },
-  "devDependencies": {"sass": "^1.93.0"}
+  "devDependencies": {
+    "sass": "^1.93.0"
+  }
 }

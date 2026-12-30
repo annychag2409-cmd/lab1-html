@@ -108,9 +108,10 @@ class Trip {
     return `${this.route.from} — ${this.route.to}`;
   }
 
-  render() {
+  render({ bookedSeats = 0 } = {}) {
     const card = createElement("article", "trip-card");
     card.dataset.id = this.id;
+    card.id = `trip-${this.id}`;
 
     const title = createElement("h3", "trip-card__route");
     const line = createElement("span", "trip-card__line");
@@ -128,7 +129,7 @@ class Trip {
     departure.append(time);
 
     const driver = createElement("p", "content__text",
-      `Водитель: ${this.driver}. Автомобиль: ${this.car}. Свободных мест: ${this.seats}.`);
+      `Водитель: ${this.driver}. Автомобиль: ${this.car}.`);
     const price = createElement("p", "content__text", "Стоимость одного места: ");
     price.append(createElement("strong", "content__price", `${priceFormat.format(this.price)} ₽`));
 
@@ -136,46 +137,186 @@ class Trip {
     if (this.acceptsLuggage) {
       card.append(createElement("p", "content__text", "Можно взять крупногабаритный багаж."));
     }
-    if (this.detailsUrl) {
-      const actions = createElement("p", "content__text");
-      const link = createElement("a", "button button_primary", `Подробнее о поездке ${this.routeName}`);
-      link.setAttribute("href", this.detailsUrl);
-      actions.append(link);
-      card.append(actions);
+    if (bookedSeats) {
+      card.append(
+        createElement("p", "content__text", `Забронировано мест: ${bookedSeats}.`),
+        createElement("p", "content__text", `Итого: ${priceFormat.format(this.price * bookedSeats)} ₽.`)
+      );
+      return card;
     }
+
+    card.append(createElement("p", "content__text", `Свободных мест: ${this.seats}.`));
+
+    const actions = createElement("div", "trip-card__actions");
+    const button = createElement("button", "button button_primary",
+      this.seats > 0 ? "Забронировать место" : "Нет свободных мест");
+    button.type = "button";
+    button.dataset.action = "book";
+    button.disabled = this.seats === 0;
+    button.setAttribute("aria-label", `${button.textContent} · ${this.routeName} · ${time.textContent}`);
+    actions.append(button);
+
+    if (this.detailsUrl) {
+      const link = createElement("a", "button button_secondary", `Подробнее о поездке ${this.routeName}`);
+      link.href = this.detailsUrl;
+      actions.append(link);
+    }
+    card.append(actions);
     return card;
   }
 }
 
-const findTripsWithSeats = (trips, minSeats) =>
-  trips.filter((trip) => trip.seats >= minSeats);
+const storageKey = "po-puti.lab5";
+const catalog = document.querySelector("#catalog-container");
+const collection = document.querySelector("#collection-container");
+const form = document.querySelector("#trip-form");
+const detailSeats = document.querySelector("#detail-seats");
+const search = document.querySelector("#route-search");
+const catalogStatus = document.querySelector("#catalog-status");
+const collectionStatus = document.querySelector("#collection-status");
+const formStatus = document.querySelector("#form-status");
 
-const getRouteTotal = (trips, route) => trips
-  .filter((trip) => trip.route.from === route.from && trip.route.to === route.to)
-  .reduce((total, trip) => total + trip.seats * trip.price, 0);
+const readState = () => {
+  const saved = localStorage.getItem(storageKey);
+  if (saved === null) return { trips: tripData, bookings: [] };
 
-const renderCatalog = (container, trips) => {
-  const cards = document.createDocumentFragment();
-  trips.map((trip) => trip.render()).forEach((card) => cards.append(card));
-  container.append(cards);
+  const state = JSON.parse(saved);
+  if (!Array.isArray(state?.trips) || !Array.isArray(state.bookings)) {
+    throw new Error("Некорректный формат данных");
+  }
+  return state;
 };
 
-const catalog = document.querySelector("#catalog-container");
-if (catalog) {
-  const trips = tripData.map((data) => new Trip(data));
-  renderCatalog(catalog, trips);
+const saveState = (state) => {
+  localStorage.setItem(storageKey, JSON.stringify(state));
+};
 
-  const availableTrips = findTripsWithSeats(trips, 2);
-  console.log(`Поездки с двумя и более свободными местами: ${availableTrips.length}`);
-  console.table(availableTrips.map((trip) => ({
-    ID: trip.id,
-    Маршрут: trip.routeName,
-    Водитель: trip.driver,
-    "Свободных мест": trip.seats,
-    "Цена за место, ₽": trip.price
-  })));
+const showStorageError = (element) => {
+  element.textContent = "Не удалось получить доступ к сохранённым данным. Откройте сайт через локальный сервер и проверьте настройки браузера.";
+};
 
-  const selectedRoute = { from: "Уфа", to: "Казань" };
-  const total = getRouteTotal(trips, selectedRoute);
-  console.log(`Полная загрузка маршрута ${selectedRoute.from} — ${selectedRoute.to}: ${priceFormat.format(total)} ₽`);
+const normalize = (value) => value.trim().toLocaleLowerCase("ru-RU");
+
+const renderCatalog = (state) => {
+  const query = normalize(search.value);
+  const trips = state.trips.map((data) => new Trip(data)).filter((trip) =>
+    query.split(/\s+/).every((part) => normalize(trip.routeName).includes(part)));
+  catalog.replaceChildren(...trips.map((trip) => trip.render()));
+  if (!trips.length) {
+    catalog.append(createElement("p", "content__text", "По этому маршруту поездок нет."));
+  }
+};
+
+const renderCollection = (state) => {
+  const cards = state.bookings.map(({ tripId, seats }) => {
+    const data = state.trips.find((trip) => trip.id === tripId);
+    return data ? new Trip(data).render({ bookedSeats: seats }) : null;
+  }).filter(Boolean);
+  collection.replaceChildren(...cards);
+  collectionStatus.textContent = cards.length ? "" : "Пока нет забронированных поездок.";
+};
+
+const bookTrip = (state, id) => {
+  const trip = state.trips.find((item) => item.id === id);
+  if (!trip || trip.seats < 1) return null;
+
+  const booking = state.bookings.find((item) => item.tripId === id);
+  return {
+    trips: state.trips.map((item) => item.id === id ? { ...item, seats: item.seats - 1 } : item),
+    bookings: booking
+      ? state.bookings.map((item) => item === booking ? { ...item, seats: item.seats + 1 } : item)
+      : [...state.bookings, { tripId: id, seats: 1 }]
+  };
+};
+
+const onBookingClick = (event) => {
+  const button = event.target.closest("button[data-action='book']");
+  if (!button || !catalog.contains(button)) return;
+  const id = Number(button.closest("[data-id]").dataset.id);
+
+  try {
+    const state = readState();
+    const updated = bookTrip(state, id);
+    if (updated) saveState(updated);
+    renderCatalog(updated ?? state);
+    catalogStatus.textContent = updated
+      ? "Место забронировано. Поездка добавлена в «Мои поездки»."
+      : "Свободных мест больше нет.";
+    const card = document.getElementById(`trip-${id}`);
+    const nextButton = card?.querySelector("button");
+    if (nextButton?.disabled) {
+      const title = card.querySelector("h3");
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    } else {
+      nextButton?.focus({ preventScroll: true });
+    }
+  } catch {
+    showStorageError(catalogStatus);
+  }
+};
+
+const onTripSubmit = (event) => {
+  event.preventDefault();
+  const fields = new FormData(form);
+  const from = fields.get("from").trim();
+  const to = fields.get("to").trim();
+  const driver = fields.get("driver").trim();
+  const car = fields.get("car").trim();
+
+  if (!from || !to || !driver || !car || normalize(from) === normalize(to)) {
+    formStatus.textContent = "Укажите два разных города, имя водителя и автомобиль.";
+    return;
+  }
+
+  try {
+    const state = readState();
+    const trip = {
+      id: state.trips.reduce((max, item) => Math.max(max, item.id), 0) + 1,
+      route: { from, to },
+      driver,
+      car,
+      date: fields.get("date"),
+      seats: Number(fields.get("seats")),
+      price: Number(fields.get("price")),
+      acceptsLuggage: fields.has("luggage")
+    };
+    saveState({ ...state, trips: [...state.trips, trip] });
+    form.reset();
+    formStatus.textContent = "Поездка добавлена и доступна в каталоге.";
+  } catch {
+    showStorageError(formStatus);
+  }
+};
+
+const refreshPages = () => {
+  try {
+    if (catalog) renderCatalog(readState());
+    if (collection) renderCollection(readState());
+    if (detailSeats) {
+      const trip = readState().trips.find((item) => item.id === Number(detailSeats.dataset.tripId));
+      if (trip) detailSeats.textContent = trip.seats;
+    }
+  } catch {
+    const status = catalogStatus ?? collectionStatus;
+    if (status) showStorageError(status);
+    if (detailSeats) detailSeats.textContent = "Нет данных";
+  }
+};
+
+if (catalog || collection || detailSeats) {
+  refreshPages();
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) refreshPages();
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key === storageKey || event.key === null) refreshPages();
+  });
 }
+if (catalog) {
+  catalog.addEventListener("click", onBookingClick);
+  search.addEventListener("input", refreshPages);
+  const requestedTrip = document.getElementById(location.hash.slice(1));
+  requestedTrip?.scrollIntoView();
+}
+if (form) form.addEventListener("submit", onTripSubmit);
