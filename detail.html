@@ -5,9 +5,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Поездка Уфа — Казань | По пути</title>
-    <link href="src/css/style.css" rel="stylesheet" />
-    <script src="src/js/contact.js" defer></script>
-    <script src="src/js/main.js" defer></script>
+    <script type="module" src="/src/main.js"></script>
   </head>
   <body class="page page_trip">
     <a class="page__skip-link" href="#main">Перейти к содержимому</a>
@@ -53,7 +51,7 @@
             <p class="driver__description">
               Проверьте наличие свободных мест и забронируйте поездку в каталоге.
             </p>
-            <a class="button button_primary" href="catalog.html#trip-1">К бронированию</a>
+            <a class="button button_primary" href="checkout.html?trip=1">К бронированию</a>
           </details>
         </section>
         <p class="content__text">
@@ -87,7 +85,7 @@
             <dt class="specs__term">Стоимость места</dt>
             <dd class="specs__value">1 500 ₽</dd>
             <dt class="specs__term">Свободные места</dt>
-            <dd class="specs__value" id="detail-seats" data-trip-id="1">3</dd>
+            <dd class="specs__value" id="detail-seats" data-trip-id="1">—</dd>
           </dl>
         </section>
         <section class="trip__section panel">
@@ -99,7 +97,7 @@
           </ul>
         </section>
         <p class="content__text">
-          <a class="button button_primary" href="catalog.html#trip-1">
+          <a class="button button_primary" href="checkout.html?trip=1">
             Перейти к бронированию этой поездки
           </a>
         </p>

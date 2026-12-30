@@ -5,8 +5,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Добавить поездку | По пути</title>
-    <link href="src/css/style.css" rel="stylesheet" />
-    <script src="src/js/main.js" defer></script>
+    <script type="module" src="/src/main.js"></script>
   </head>
   <body class="page">
     <a class="page__skip-link" href="#main">Перейти к содержимому</a>
@@ -27,7 +26,15 @@
     <main class="page__main content" id="main" tabindex="-1">
       <p class="content__eyebrow">ПОЕЗДКИ С ХОРОШЕЙ КОМПАНИЕЙ</p>
       <h1 class="content__title">Добавить поездку</h1>
-      <form class="content__section booking-form" id="trip-form">
+      <form class="content__section booking-form" id="reservation-form" hidden>
+        <p class="content__text" id="reservation-trip"></p>
+        <p class="booking-form__field">
+          <label class="booking-form__label" for="reservation-seats">Количество мест</label>
+          <input class="booking-form__control" id="reservation-seats" name="seats" type="number" min="1" step="1" value="1" required>
+        </p>
+        <button class="button button_primary" type="submit">Забронировать</button>
+      </form>
+      <form class="content__section booking-form" id="trip-form" hidden>
         <fieldset class="booking-form__fieldset">
           <legend class="booking-form__legend">Данные поездки</legend>
           <p class="booking-form__field">

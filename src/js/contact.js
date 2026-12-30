@@ -7,7 +7,7 @@ function revealContact() {
   contact.querySelector('summary').focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', revealContact);
-window.addEventListener('DOMContentLoaded', revealContact);
+revealContact();
 document.querySelector('.contact-bar__button')?.addEventListener('click', () => {
   if (window.location.hash === '#driver-contact') revealContact();
 });

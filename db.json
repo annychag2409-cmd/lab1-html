@@ -1,0 +1,201 @@
+{
+  "trips": [
+    {
+      "id": "1",
+      "route": {
+        "from": "Уфа",
+        "to": "Казань"
+      },
+      "driver": "Алексей",
+      "date": "2026-11-20T08:00",
+      "seats": 3,
+      "price": 1500,
+      "car": "Lada Vesta",
+      "acceptsLuggage": true,
+      "detailsUrl": "detail.html"
+    },
+    {
+      "id": "2",
+      "route": {
+        "from": "Уфа",
+        "to": "Самара"
+      },
+      "driver": "Мария",
+      "date": "2026-11-21T09:30",
+      "seats": 2,
+      "price": 1800,
+      "car": "Kia Rio",
+      "acceptsLuggage": false
+    },
+    {
+      "id": "3",
+      "route": {
+        "from": "Уфа",
+        "to": "Челябинск"
+      },
+      "driver": "Игорь",
+      "date": "2026-11-22T07:00",
+      "seats": 3,
+      "price": 1300,
+      "car": "Skoda Octavia",
+      "acceptsLuggage": true
+    },
+    {
+      "id": "4",
+      "route": {
+        "from": "Уфа",
+        "to": "Казань"
+      },
+      "driver": "Елена",
+      "date": "2026-11-24T10:15",
+      "seats": 2,
+      "price": 1600,
+      "car": "Hyundai Solaris",
+      "acceptsLuggage": false
+    },
+    {
+      "id": "5",
+      "route": {
+        "from": "Уфа",
+        "to": "Оренбург"
+      },
+      "driver": "Павел",
+      "date": "2026-11-24T12:00",
+      "seats": 1,
+      "price": 1200,
+      "car": "Renault Logan",
+      "acceptsLuggage": false
+    },
+    {
+      "id": "6",
+      "route": {
+        "from": "Уфа",
+        "to": "Пермь"
+      },
+      "driver": "Дмитрий",
+      "date": "2026-11-25T07:30",
+      "seats": 4,
+      "price": 1900,
+      "car": "Lada Largus",
+      "acceptsLuggage": true
+    },
+    {
+      "id": "7",
+      "route": {
+        "from": "Уфа",
+        "to": "Казань"
+      },
+      "driver": "Наталья",
+      "date": "2026-11-25T16:00",
+      "seats": 1,
+      "price": 1700,
+      "car": "Toyota Corolla",
+      "acceptsLuggage": true
+    },
+    {
+      "id": "8",
+      "route": {
+        "from": "Уфа",
+        "to": "Стерлитамак"
+      },
+      "driver": "Рустам",
+      "date": "2026-11-25T18:20",
+      "seats": 2,
+      "price": 450,
+      "car": "Lada Granta",
+      "acceptsLuggage": false
+    },
+    {
+      "id": "9",
+      "route": {
+        "from": "Уфа",
+        "to": "Ижевск"
+      },
+      "driver": "Ольга",
+      "date": "2026-11-26T08:30",
+      "seats": 3,
+      "price": 1550,
+      "car": "Volkswagen Polo",
+      "acceptsLuggage": true
+    },
+    {
+      "id": "10",
+      "route": {
+        "from": "Уфа",
+        "to": "Магнитогорск"
+      },
+      "driver": "Сергей",
+      "date": "2026-11-26T13:00",
+      "seats": 1,
+      "price": 1100,
+      "car": "Nissan Almera",
+      "acceptsLuggage": false
+    },
+    {
+      "id": "11",
+      "route": {
+        "from": "Уфа",
+        "to": "Набережные Челны"
+      },
+      "driver": "Айгуль",
+      "date": "2026-11-27T09:45",
+      "seats": 2,
+      "price": 1250,
+      "car": "Ford Focus",
+      "acceptsLuggage": true
+    },
+    {
+      "id": "12",
+      "route": {
+        "from": "Уфа",
+        "to": "Екатеринбург"
+      },
+      "driver": "Андрей",
+      "date": "2026-11-27T10:30",
+      "seats": 3,
+      "price": 1750,
+      "car": "Toyota Camry",
+      "acceptsLuggage": true
+    },
+    {
+      "id": "13",
+      "route": {
+        "from": "Уфа",
+        "to": "Салават"
+      },
+      "driver": "Виктория",
+      "date": "2026-11-28T11:00",
+      "seats": 0,
+      "price": 550,
+      "car": "Kia Ceed",
+      "acceptsLuggage": false
+    },
+    {
+      "id": "14",
+      "route": {
+        "from": "Уфа",
+        "to": "Сибай"
+      },
+      "driver": "Денис",
+      "date": "2026-11-28T14:30",
+      "seats": 2,
+      "price": 1450,
+      "car": "Renault Duster",
+      "acceptsLuggage": true
+    },
+    {
+      "id": "15",
+      "route": {
+        "from": "Уфа",
+        "to": "Ульяновск"
+      },
+      "driver": "Светлана",
+      "date": "2026-11-29T08:00",
+      "seats": 1,
+      "price": 1800,
+      "car": "Skoda Rapid",
+      "acceptsLuggage": false
+    }
+  ],
+  "bookings": []
+}
