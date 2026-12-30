@@ -1,3 +1,5 @@
+"use strict";
+
 function revealContact() {
   if (window.location.hash !== '#driver-contact') return;
   const contact = document.getElementById('driver-contact');
